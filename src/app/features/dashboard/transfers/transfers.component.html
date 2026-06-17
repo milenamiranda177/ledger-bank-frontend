@@ -1,0 +1,225 @@
+<div class="page">
+      <!-- Header -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Transferencias</h1>
+          <p class="page-sub">Gestiona débitos, créditos y transferencias entre billeteras</p>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- Left: Type selector + form -->
+        <div class="left-col">
+          <!-- Tipo de operación -->
+          <div class="type-selector">
+            @for (type of types; track type.value) {
+              <button
+                class="type-btn"
+                [class.active]="transferType() === type.value"
+                [class]="type.value.toLowerCase()"
+                (click)="setType(type.value)"
+              >
+                <div class="type-icon" [innerHTML]="type.icon"></div>
+                <span class="type-label">{{ type.label }}</span>
+                <span class="type-desc">{{ type.desc }}</span>
+              </button>
+            }
+          </div>
+
+          <!-- Form -->
+          <div class="form-card">
+            <h2 class="form-title">
+              {{ currentTypeLabel() }}
+            </h2>
+
+            <form [formGroup]="form" (ngSubmit)="submit()">
+              @if (transferType() !== 'Transfer') {
+                <!-- Debit/Credit: seleccionar billetera -->
+                <div class="field">
+                  <label>Billetera destino</label>
+                  <select formControlName="toWalletId">
+                    <option value="">Seleccionar billetera...</option>
+                    @for (w of wallets(); track w.id) {
+                      <option [value]="w.id">{{ w.walletNumber }} — {{ w.balance | currency:w.currency:'symbol':'1.2-2' }}</option>
+                    }
+                  </select>
+                  @if (fieldErr('toWalletId')) {
+                    <span class="err">Selecciona una billetera</span>
+                  }
+                </div>
+              } @else {
+                <!-- Transfer: drag & drop -->
+                <div class="transfer-zone">
+                  <div class="dnd-section">
+                    <p class="dnd-label">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg>
+                      Origen (arrastra)
+                    </p>
+                    <div
+                      cdkDropList
+                      id="from-list"
+                      [cdkDropListData]="fromList()"
+                      [cdkDropListConnectedTo]="['to-list']"
+                      class="drop-zone"
+                      (cdkDropListDropped)="onDrop($event, 'from')"
+                    >
+                      @for (w of fromList(); track w.id) {
+                        <div cdkDrag class="drag-wallet">
+                          <div class="drag-icon-wrap">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <circle cx="9"  cy="5"  r="1.5" fill="currentColor"/>
+                              <circle cx="15" cy="5"  r="1.5" fill="currentColor"/>
+                              <circle cx="9"  cy="12" r="1.5" fill="currentColor"/>
+                              <circle cx="15" cy="12" r="1.5" fill="currentColor"/>
+                              <circle cx="9"  cy="19" r="1.5" fill="currentColor"/>
+                              <circle cx="15" cy="19" r="1.5" fill="currentColor"/>
+                            </svg>
+                          </div>
+                          <div class="drag-info">
+                            <span class="drag-name">{{ w.walletNumber }}</span>
+                            <span class="drag-bal">{{ w.balance | currency:w.currency:'symbol':'1.2-2' }}</span>
+                          </div>
+                          <div class="drag-chip">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <polyline points="5 9 2 12 5 15"/><polyline points="19 9 22 12 19 15"/>
+                              <line x1="2" y1="12" x2="22" y2="12"/>
+                            </svg>
+                            arrastra
+                          </div>
+                          <div *cdkDragPlaceholder class="drag-placeholder"></div>
+                        </div>
+                      }
+                      @if (fromList().length === 0) {
+                        <div class="drop-hint">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="19 12 12 19 5 12"/><line x1="12" y1="5" x2="12" y2="19"/></svg>
+                          Suelta aquí
+                        </div>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="transfer-arrow">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                  </div>
+
+                  <div class="dnd-section">
+                    <p class="dnd-label">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
+                      Destino
+                    </p>
+                    <div
+                      cdkDropList
+                      id="to-list"
+                      [cdkDropListData]="toList()"
+                      [cdkDropListConnectedTo]="['from-list']"
+                      class="drop-zone"
+                      (cdkDropListDropped)="onDrop($event, 'to')"
+                    >
+                      @for (w of toList(); track w.id) {
+                        <div cdkDrag class="drag-wallet to">
+                          <div class="drag-handle" cdkDragHandle>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="1.5" fill="currentColor"/><circle cx="15" cy="7" r="1.5" fill="currentColor"/><circle cx="9" cy="12" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><circle cx="9" cy="17" r="1.5" fill="currentColor"/><circle cx="15" cy="17" r="1.5" fill="currentColor"/></svg>
+                          </div>
+                          <div class="drag-info">
+                            <span class="drag-name">{{ w.walletNumber }}</span>
+                            <span class="drag-bal">{{ w.balance | currency:w.currency:'symbol':'1.2-2' }}</span>
+                          </div>
+                          <div *cdkDragPlaceholder class="drag-placeholder"></div>
+                        </div>
+                      }
+                      @if (toList().length === 0) {
+                        <div class="drop-hint">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
+                          Arrastra la billetera destino aquí
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                @if (form.get('fromWalletId')?.invalid && submitted()) {
+                  <span class="err">Arrastra una billetera origen al panel</span>
+                }
+                @if (form.get('toWalletId')?.invalid && submitted()) {
+                  <span class="err">Arrastra una billetera destino al panel</span>
+                }
+              }
+
+              <!-- Monto -->
+              <div class="field">
+                <label>Monto (USD)</label>
+                <div class="amount-wrap">
+                  <span class="currency-prefix">$</span>
+                  <input type="number" formControlName="amount" placeholder="0.00" min="0.01" step="0.01"/>
+                </div>
+                @if (fieldErr('amount')) {
+                  <span class="err">Ingresa un monto válido mayor a 0</span>
+                }
+              </div>
+
+              <!-- Descripción -->
+              <div class="field">
+                <label>Descripción <span class="optional">(opcional)</span></label>
+                <input type="text" formControlName="description" placeholder="Motivo de la transferencia"/>
+              </div>
+
+              <!-- Success / Error messages -->
+              @if (successMsg()) {
+                <div class="msg-success">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  {{ successMsg() }}
+                </div>
+              }
+              @if (errorMsg()) {
+                <div class="msg-error">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  {{ errorMsg() }}
+                </div>
+              }
+
+              <button type="submit" class="btn-submit" [disabled]="loading()">
+                @if (loading()) {
+                  <span class="spinner"></span> Procesando...
+                } @else {
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                  {{ currentTypeLabel() }}
+                }
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right: wallets overview -->
+        <div class="right-col">
+          <div class="wallets-overview">
+            <h3 class="overview-title">Billeteras disponibles</h3>
+            <p class="overview-sub">Arrastra para configurar transferencias</p>
+            <div class="overview-list"
+                cdkDropList
+                id="available-list"
+                [cdkDropListData]="availablePool()"
+                [cdkDropListConnectedTo]="['from-list', 'to-list']"
+                class="overview-list"
+                (cdkDropListDropped)="onDrop($event, 'available')"
+            >
+              @for (w of availablePool(); track w.id) {
+                <div cdkDrag class="ov-card">
+                  <div class="ov-left">
+                    <div class="ov-avatar">{{ w.walletNumber.charAt(0) }}</div>
+                    <div>
+                      <p class="ov-name">{{ w.walletNumber }}</p>
+                      <p class="ov-currency">{{ w.currency }}</p>
+                    </div>
+                  </div>
+                  <div class="ov-bal">{{ w.balance | currency:w.currency:'symbol':'1.2-2' }}</div>
+                  <div *cdkDragPlaceholder class="drag-placeholder"></div>
+                </div>
+              }
+              @if (wallets().length === 0) {
+                <div class="ov-empty">No hay billeteras</div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>

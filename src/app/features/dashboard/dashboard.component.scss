@@ -1,0 +1,103 @@
+.layout {
+      display: flex;
+      height: 100vh;
+      background: var(--bg-deep);
+      overflow: hidden;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-base);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+    }
+
+    .sidebar-top { padding: 24px 16px 0; }
+    .sidebar-bottom { padding: 0 16px 24px; }
+
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding: 0 4px; }
+    .brand-name { font-family: var(--font-disp); font-size: 15px; font-weight: 700; color: var(--text-1); }
+    .brand-ver { font-size: 11px; color: var(--text-3); }
+
+    .user-pill {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 24px;
+    }
+    .user-avatar {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--accent-gr);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 15px; color: #fff;
+      flex-shrink: 0;
+    }
+    .user-name { font-size: 13px; font-weight: 600; color: var(--text-1); }
+    .user-email { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+    .nav-label { font-size: 10px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 8px; padding: 0 8px; }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--text-2);
+      text-decoration: none;
+      font-size: 14px; font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { background: var(--bg-card); color: var(--text-1); }
+    .nav-item.active { background: rgba(0,212,170,0.1); color: var(--green); border: 1px solid rgba(0,212,170,0.2); }
+    .nav-item.active .nav-icon { color: var(--green); }
+
+    .nav-icon {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      flex-shrink: 0;
+    }
+    .nav-badge {
+      margin-left: auto;
+      background: rgba(0,212,170,0.15);
+      color: var(--green);
+      font-size: 11px; font-weight: 700;
+      padding: 2px 7px; border-radius: 20px;
+    }
+
+    .balance-card {
+      background: linear-gradient(135deg, rgba(0,212,170,0.1) 0%, rgba(59,130,246,0.1) 100%);
+      border: 1px solid rgba(0,212,170,0.2);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .balance-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+    .balance-amount { font-family: var(--font-disp); font-size: 22px; font-weight: 700; color: var(--text-1); margin-bottom: 10px; }
+    .balance-bar { height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+    .balance-fill { height: 100%; width: 68%; background: var(--accent-gr); border-radius: 2px; }
+
+    .btn-logout {
+      display: flex; align-items: center; gap: 8px;
+      width: 100%; padding: 11px 14px;
+      background: rgba(255,71,87,0.08);
+      border: 1px solid rgba(255,71,87,0.2);
+      border-radius: var(--radius-sm);
+      color: var(--red);
+      font-size: 13.5px; font-weight: 500; font-family: var(--font-body);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-logout:hover { background: rgba(255,71,87,0.15); }
+
+    /* ── Main ── */
+    .main { flex: 1; overflow-y: auto; background: var(--bg-deep); }

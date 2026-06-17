@@ -1,0 +1,258 @@
+<div class="page">
+
+      <!-- Header -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Billeteras</h1>
+          <p class="page-sub">Selecciona una billetera para ver su historial</p>
+        </div>
+        <div class="header-actions">
+          <div class="stat">
+            <span class="stat-val">{{ wallets().length }}</span>
+            <span class="stat-lbl">Billeteras</span>
+          </div>
+          <button class="btn-add" (click)="openModal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Nueva billetera
+          </button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content">
+
+        <!-- Lista de billeteras -->
+        <div class="wallets-panel">
+          @if (loadingWallets()) {
+            <div class="loading-state">
+              <div class="spinner-lg"></div>
+              <p>Cargando billeteras...</p>
+            </div>
+          } @else if (wallets().length === 0) {
+            <div class="empty-state">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+              <p>No hay billeteras</p>
+              <button class="btn-add-empty" (click)="openModal()">Crear primera billetera</button>
+            </div>
+          } @else {
+            @for (wallet of wallets(); track wallet.id) {
+              <div
+                class="wallet-card"
+                [class.selected]="selectedWallet()?.id === wallet.id"
+                (click)="selectWallet(wallet)"
+              >
+                <div class="wc-top">
+                  <div class="wc-icon-wrap">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+                  </div>
+                  <div class="wc-type-badge"
+                    [class.credit]="wallet.lastTransactionType === 'Credit'"
+                    [class.debit]="wallet.lastTransactionType === 'Debit'">
+                    @if (wallet.lastTransactionType === 'Credit') {
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+                      </svg>
+                      Credit
+                    } @else {
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+                      </svg>
+                      Debit
+                    }
+                  </div>
+                </div>
+                <div class="wc-name">{{ wallet.walletNumber }}</div>
+                <div class="wc-balance">{{ wallet.balance | currency:wallet.currency:'symbol':'1.2-2' }}</div>
+                <div class="wc-footer">
+                  <div class="wc-date">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    Último: {{ wallet.updatedAt | date:'dd/MM/yy' }}
+                  </div>
+                  @if (selectedWallet()?.id === wallet.id) {
+                    <div class="wc-selected-indicator">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+        <!-- Panel de transacciones -->
+        <div class="tx-panel">
+          @if (!selectedWallet()) {
+            <div class="tx-empty">
+              <div class="tx-empty-icon">
+                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                  <polyline points="10 9 9 9 8 9"/>
+                </svg>
+              </div>
+              <h3>Sin billetera seleccionada</h3>
+              <p>Haz clic en una billetera para ver el historial de transacciones</p>
+            </div>
+          } @else {
+            <div class="tx-header">
+              <div>
+                <h2 class="tx-title">{{ selectedWallet()?.walletNumber }}</h2>
+                <p class="tx-sub">Historial de transacciones</p>
+              </div>
+              <div class="tx-balance-badge">
+                {{ selectedWallet()?.balance | currency:selectedWallet()?.currency:'symbol':'1.2-2' }}
+              </div>
+            </div>
+            @if (loadingTx()) {
+              <div class="loading-state">
+                <div class="spinner-lg"></div>
+                <p>Cargando transacciones...</p>
+              </div>
+            } @else if (transactions().length === 0) {
+              <div class="empty-state">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <p>No hay transacciones registradas</p>
+              </div>
+            } @else {
+              <div class="tx-list">
+                @for (tx of transactions(); track tx.id) {
+                  <!-- DESPUÉS -->
+                  <div class="tx-row"
+                      [class.tx-credit]="tx.transactionType === 'Credit'"
+                      [class.tx-debit]="tx.transactionType === 'Debit'"
+                      [class.tx-transfer]="tx.transactionType === 'Transfer'">
+                  <div class="tx-type-icon"
+                    [class.credit]="tx.transactionType === 'Credit'"
+                    [class.debit]="tx.transactionType === 'Debit'"
+                    [class.transfer]="tx.transactionType === 'Transfer'">
+                    @if (tx.transactionType === 'Credit') {
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+                      </svg>
+                    } @else if (tx.transactionType === 'Debit') {
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+                      </svg>
+                    } @else {
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                        <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                      </svg>
+                    }
+                  </div>
+                    <div class="tx-info">
+                      <p class="tx-desc">{{ tx.description }}</p>
+                      <p class="tx-date">{{ tx.date | date:'dd MMM yyyy, HH:mm':'':'es' }}</p>
+                    </div>
+                    <div class="tx-amount" [class.credit]="tx.transactionType === 'Credit'" [class.debit]="tx.transactionType === 'Debit'">
+                         
+                    @if (tx.transactionType === 'Credit') { + }
+                                @else if (tx.transactionType === 'Debit') { - }
+                                {{ abs(tx.amount) | currency:'USD':'symbol':'1.2-2' }}
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Modal Nueva Billetera ── -->
+    @if (showModal()) {
+      <div class="modal-backdrop" (click)="closeModal()">
+        <div class="modal" (click)="$event.stopPropagation()">
+
+          <!-- Modal header -->
+          <div class="modal-header">
+            <div class="modal-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="modal-title">Nueva billetera</h2>
+              <p class="modal-sub">Se asociará a tu cuenta de usuario</p>
+            </div>
+            <button class="modal-close" (click)="closeModal()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Form -->
+          <form [formGroup]="walletForm" (ngSubmit)="submitWallet()" novalidate>
+            <div class="modal-field" [class.has-error]="fieldErr('walletNumber')">
+              <label for="walletNumber">
+                Nombre de la billetera
+                <span class="required">*</span>
+              </label>
+              <div class="modal-input-wrap">
+                <svg class="modal-input-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                  <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                  <path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>
+                </svg>
+                <input
+                  id="walletNumber"
+                  type="text"
+                  formControlName="walletNumber"
+                  placeholder="Ej: Ahorros, Inversiones, Gastos..."
+                  autocomplete="off"
+                  (input)="updatePreview()"
+                />
+              </div>
+              @if (fieldErr('walletNumber')) {
+                <span class="field-err">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  El nombre de la billetera es requerido
+                </span>
+              }
+            </div>
+
+            <!-- Usuario (solo lectura, informativo) -->
+            <div class="modal-field">
+              <label>Usuario asociado</label>
+              <div class="modal-input-wrap readonly">
+                <svg class="modal-input-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <input type="text" [value]="userName()" readonly/>
+              </div>
+              <span class="field-hint">ID de usuario: {{ userId() }} — se enviará automáticamente</span>
+            </div>
+
+            <!-- API error -->
+            @if (createError()) {
+              <div class="modal-error">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                {{ createError() }}
+              </div>
+            }
+
+            <!-- Acciones -->
+            <div class="modal-actions">
+              <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="creatingWallet()">
+                Cancelar
+              </button>
+              <button type="submit" class="btn-create" [disabled]="creatingWallet()">
+                @if (creatingWallet()) {
+                  <span class="spinner"></span> Creando...
+                } @else {
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                  Crear billetera
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
