@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# ledger-bank-frontend
-=======
 # LedgerBank — Angular 17 Wallet Management App
 
 ## Stack
