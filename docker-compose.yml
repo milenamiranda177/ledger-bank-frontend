@@ -1,0 +1,11 @@
+services:
+
+  angular:
+    build:
+      context: .
+    container_name: ledger-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      quarkus:
+        condition: service_healthy
