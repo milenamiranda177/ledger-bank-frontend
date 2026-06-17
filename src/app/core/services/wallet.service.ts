@@ -75,4 +75,14 @@ export class WalletService {
       catchError((err) => { this._transferLoading.set(false); return throwError(() => err); })
     );
   }
+
+  clearData(): void {
+    this._wallets.set([]);
+    this._selectedWallet.set(null);
+    this._transactions.set([]);
+    this._loadingWallets.set(false);
+    this._loadingTx.set(false);
+    this._transferLoading.set(false);
+    this._creatingWallet.set(false);
+  }
 }

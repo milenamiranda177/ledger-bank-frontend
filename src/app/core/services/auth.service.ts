@@ -1,12 +1,14 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject, Injector } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap, catchError, throwError } from 'rxjs';
 import { LoginRequest, LoginResponse } from '../models/auth.model';
+import { WalletService } from './wallet.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly API = '/api';
+  private injector = inject(Injector); 
 
   private _token = signal<string | null>(
     localStorage.getItem('lb_token') ?? null
@@ -58,5 +60,6 @@ export class AuthService {
     localStorage.removeItem('lb_token');
     localStorage.removeItem('lb_user');
     this.router.navigate(['/login']);
+    this.injector.get(WalletService).clearData();
   }
 }
