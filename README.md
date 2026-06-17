@@ -25,7 +25,7 @@ src/app/
 ## API esperada (localhost:3000)
 
 ### POST /api/auth/login
-Request: `{ "username": "string", "password": "string" }`
+Request: `{ "email": "string", "password": "string" }`
 Response (200): `{ "token": "...", "user": { "id": "1", "name": "Juan", "email": "juan@mail.com" } }`
 Response (401): credenciales inválidas
 
@@ -37,8 +37,7 @@ Response: array de wallets
     "id": "1",
     "name": "Cuenta Principal",
     "balance": 5000.00,
-    "currency": "USD",
-    "lastTransactionDate": "2024-06-15T10:30:00Z",
+    "updateAt": "2024-06-15T10:30:00Z",
     "lastTransactionType": "Credit"
   }
 ]
@@ -53,7 +52,7 @@ Response: array de transacciones
     "walletId": "1",
     "amount": 250.00,
     "date": "2024-06-15T10:30:00Z",
-    "type": "Credit",
+    "transactionType": "Credit",
     "description": "Depósito inicial"
   }
 ]
@@ -66,7 +65,7 @@ Request:
   "fromWalletId": "1",   // solo en Transfer
   "toWalletId": "2",
   "amount": 100.00,
-  "type": "Transfer",    // "Debit" | "Credit" | "Transfer"
+  "transactionType": "Transfer",    // "Debit" | "Credit" | "Transfer"
   "description": "Pago de servicios"
 }
 ```
@@ -97,4 +96,3 @@ ng serve
 - Para Transfer: Drag & Drop entre zona origen y zona destino
 - Mensajes de éxito/error
 - Recarga automática de billeteras tras operación exitosa
->>>>>>> master
